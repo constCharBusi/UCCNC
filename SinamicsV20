@@ -12,9 +12,9 @@
 //
 //   Constants
 //
-ushort RunSpindleCW       = 129;       // Rexroth EFC5610 RUN CW command
-ushort RunSpindleCCW       = 133;       // Rexroth EFC5610 RUN CCW command
-ushort StopSpindleRun       = 136;      // Rexroth EFC5610 STOP command
+ushort RunSpindleCW       = 1151;       // 
+ushort RunSpindleCCW       = 3199;       //
+ushort StopSpindleRun       = 1150;      // 
 
 ushort SSetDRO          = 869;
 ushort SactDRO          = 870;
