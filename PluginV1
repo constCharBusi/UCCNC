@@ -7,13 +7,34 @@ using System.IO.Ports;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Collections;
 
 namespace Plugins
 
 {
-    public class UCCNCplugin //Class name must be UCCNCplugin to work! 
+    public enum V20STW
     {
-       
+        EIN_AUS1,
+        AUS2,
+        AUS3,
+        Impulsfreigabe,
+        HLG_Frg,
+        HLG_Start,
+        SollwertFrg,
+        Fehlerquittierung,
+        JOG_rechts,
+        JOG_links,
+        SteuerungVomAG,
+        Reversieren,
+        NotUsed,
+        MotorpotentiometerHoch,
+        MotorpotentiometerRunter,
+        Hand_AutoBetrieb
+    };
+
+    public class UCCNCplugin //Class name must be UCCNCplugin to work! 
+
+    {
         bool firstrun = true;  
         public Plugininterface.Entry UC;
         PluginForm myform;
@@ -24,16 +45,10 @@ namespace Plugins
 
         byte slaveAdress = 1;
         byte WriteRegister = 6;
-        ushort RegStartStop = 99; 
-        ushort RegSpindleSpeed = 100; 
-        ushort SpindleCW = 1151;
-        ushort SpindleCCW = 3199;
-        ushort SpindleOff = 1150;
-        byte WriteMultipleRegister = 10;
-        ushort StartAdress = 99;
-        ushort numOfRegisters = 2;
-        ushort numOfBytes = 4;
-
+        ushort RegSTW= 99; 
+        ushort RegHSW = 100; 
+        ushort Faktor = 1684;
+        BitArray STW = new BitArray(16, false);
 
         public UCCNCplugin()
         {
@@ -52,7 +67,7 @@ namespace Plugins
         public Plugininterface.Entry.Pluginproperties Getproperties_event(Plugininterface.Entry.Pluginproperties Properties)
         {
             Properties.author = "CNCdrive Kft.";
-            Properties.pluginname = "Plugintest"; 
+            Properties.pluginname = "Plugintest1"; 
             Properties.pluginversion = "1.0001";
             return Properties;
         }
@@ -74,6 +89,7 @@ namespace Plugins
             }
             myPort.Open();
             myform.Show();
+            initialiseSTW();
         }
 
         //Called when the Pluginshowup(string Pluginfilename); function is executed in the UCCNC.
@@ -86,6 +102,9 @@ namespace Plugins
             myform.Show();
             myform.BringToFront();
         }
+     
+
+        new
 
         //Called when the UCCNC software is closing.
         public void Shutdown_event()
@@ -98,52 +117,35 @@ namespace Plugins
             myPort.Close();
         }
 
+        public void initialiseSTW()
+        {
+            STW.Set((ushort)V20STW.AUS2, true);
+            STW.Set((ushort)V20STW.AUS3, true);
+            STW.Set((ushort)V20STW.Impulsfreigabe, true);
+            STW.Set((ushort)V20STW.HLG_Frg, true);
+            STW.Set((ushort)V20STW.HLG_Start, true);
+            STW.Set((ushort)V20STW.SollwertFrg, true);
+            STW.Set((ushort)V20STW.SteuerungVomAG, true);
+        }
+
         //Read Value of S Override an return as ushort
         public ushort ReadS_Override()
         {
             double drehzahl_Feld = (double)UC.Getfielddouble(true, 2451);
-            double faktor = 0.6826666666666666666666666666667;
-            double produkt = drehzahl_Feld * faktor;
-            return (ushort)produkt;
+            double jaja = drehzahl_Feld / Faktor;
+            return ((ushort)Convert.ToInt32(jaja));
         }
-/*
-        public void SpindleCommand(ushort STW, ushort HSW)
-        {
-            //byte[] response = new byte[8];
-            Byte[] frame = new Byte[8];
-            frame[0] = slaveAdress;
-            frame[1] = WriteMultipleRegister;
-            frame[2] = (byte)(StartAdress >> 8);
-            frame[3] = (byte)StartAdress;
-            frame[4] = (byte)(numOfRegisters >> 8);
-            frame[5] = (byte)numOfRegisters;
-            frame[6] = (byte)numOfBytes;
-            frame[7] = (byte)(STW >> 8);
-            frame[8] = (byte)STW;
-            frame[9] = (byte)(HSW >> 8);
-            frame[10] = (byte)HSW;
-            Byte[] checkSum = CRC16(frame);
-            frame[11] = checkSum[0];
-            frame[12] = checkSum[1];
-            System.Threading.Thread.Sleep(50);
-            myPort.Write(frame, 0, frame.Length);
-            //GetResponse(ref response);
-            //var convertedString = BitConverter.ToString(response);
-           // MessageBox.Show(this.myform, convertedString);
-
+        public void SpindleCommand(ushort reg, ushort DataAdress)
+        {   
             
-        }
-*/
-        public void SpindleCommand(ushort reg, ushort command)
-        {
             //byte[] response = new byte[8];
             Byte[] frame = new Byte[8];
             frame[0] = slaveAdress;
             frame[1] = WriteRegister;
             frame[2] = (byte)(reg >> 8);
             frame[3] = (byte)reg;
-            frame[4] = (byte)(command >> 8);
-            frame[5] = (byte)command;
+            frame[4] = (byte)(DataAdress >> 8);
+            frame[5] = (byte)DataAdress;
             Byte[] checkSum = CRC16(frame);
             frame[6] = checkSum[0];
             frame[7] = checkSum[1];
@@ -151,34 +153,8 @@ namespace Plugins
             myPort.Write(frame, 0, frame.Length);
             //GetResponse(ref response);
             //var convertedString = BitConverter.ToString(response);
-            // MessageBox.Show(this.myform, convertedString);
-
-
+            // MessageBox.Show(this.myform, convertedString);        
         }
-        /*
-                public void SpindleSpeed(ushort reg, ushort command)
-                {
-                    //byte[] response = new byte[8];
-                    Byte[] frame = new Byte[8];
-                    frame[0] = slaveAdress;
-                    frame[1] = WriteRegister;
-                    frame[2] = (byte)(reg >> 8);
-                    frame[3] = (byte)reg;
-                    frame[4] = (byte)(command >> 8);
-                    frame[5] = (byte)command;
-                    Byte[] checkSum = CRC16(frame);
-                    frame[6] = checkSum[0];
-                    frame[7] = checkSum[1];
-                    System.Threading.Thread.Sleep(50);
-                    myPort.Write(frame, 0, frame.Length);
-                    //GetResponse(ref response);
-                    //var convertedString = BitConverter.ToString(response);
-                    // MessageBox.Show(this.myform, convertedString);
-
-
-                }
-                */
-
         #region Check Response
         private bool CheckResponse(byte[] response)
         {
@@ -203,33 +179,44 @@ namespace Plugins
             }
         }
 
+        private ushort getUshortFromBitArray(BitArray bitArray)
+        {
 
+            if (bitArray.Length > 16)
+                throw new ArgumentException("Argument length shall be at most 16 bits.");
+
+            ushort[] array = new ushort[1];
+            bitArray.CopyTo(array, 0);
+            return array[0];
+
+        }
         //Called in a loop with a 25Hz interval.
         public void Loop_event() 
         {
+ 
+            //read LED CW
+           if (UC.GetLED(50))
+            {
+                STW.Set((ushort)V20STW.Reversieren, false);
+                STW.Set((ushort)V20STW.EIN_AUS1, true);          
+            }
+           //read LED CCW
+           else if (UC.GetLED(51))
+            {
+                STW.Set((ushort)V20STW.Reversieren, true);
+                STW.Set((ushort)V20STW.EIN_AUS1, true);
+            }
+           else
+            {
+                STW.Set((ushort)V20STW.EIN_AUS1, false);
+            }
 
             //Read Value of Spindle Speed Override
-            ushort drehzahl = ReadS_Override();
+            ushort HSWOut = ReadS_Override();
+            ushort STWOut = getUshortFromBitArray(STW);
 
-            bool r = UC.GetLED(50);
-            bool s = UC.GetLED(51);
-
-            if (r)
-            {
-                SpindleCommand(RegStartStop, SpindleCW);
-
-            }
-            else if (s)
-            {
-                SpindleCommand(RegStartStop, SpindleCCW);
-            }
-            else
-            {
-                SpindleCommand(RegStartStop, SpindleOff);
-            }
-
-            SpindleCommand(RegSpindleSpeed, drehzahl);
-            
+            SpindleCommand(RegSTW, STWOut);
+            SpindleCommand(RegHSW, HSWOut);
 
             if (loopstop)
             {
@@ -248,10 +235,10 @@ namespace Plugins
 
             try
             {
-                myform.label1.Text = "Drehz Feld: " ;
+                myform.label1.Text = "NANANANANAd: " ;
                 myform.label2.Text = "Faktor: " ;
                 myform.label3.Text = "bla: " + UC.GetLED(50);
-                myform.label4.Text = "drehzal: " + r; 
+                myform.label4.Text = "drehzal: "; 
                 myform.label5.Text = "Sfeed: " + UC.Getfield(true, 867);
                 myform.label6.Text = "A feed: " + UC.Getfield(true, 868);
             }
@@ -280,6 +267,8 @@ namespace Plugins
         }
      
 
+
+
     //This is a function call made to all plugin dll files
     //The function can be called by macros or by another plugin
     //The passed parameter is an object and there is no return value
@@ -299,13 +288,16 @@ namespace Plugins
         {
             if (onscreen)
             {
-                if (buttonnumber == 128)
+                if (buttonnumber == 114)
                 {
-                    
+
                 }
             }
         }
 
+
+
+        
         //Called when the user clicks and enters a Textfield on the screen
         //The labelnumber parameter is the ID of the accessed Textfield
         //The bool Ismainscreen parameter is true is the Textfield is on the main screen and false if it is on the jog screen
@@ -334,6 +326,8 @@ namespace Plugins
                 }
             }
         }
+
+
 
         //Called when the user presses the Cycle start button and before the Cycle starts
         //This event may be used to show messages or do actions on Cycle start 
