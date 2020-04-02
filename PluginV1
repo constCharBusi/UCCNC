@@ -48,6 +48,7 @@ namespace Plugins
         ushort RegHSW = 100;
         ushort Faktor = 1684;
         BitArray STW = new BitArray(16, false);
+        ushort RegNew = 101;
 
         public UCCNCplugin()
         {
