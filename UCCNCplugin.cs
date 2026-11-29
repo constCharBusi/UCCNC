@@ -12,7 +12,7 @@ namespace Plugins
     /// </summary>
     public class UCCNCplugin // Klassenname muss UCCNCplugin heissen!
     {
-        public const string Version = "2.0.0";
+        public const string Version = "2.1.0";
 
         // UCCNC Feld- und LED-Nummern
         private const int LedSpindleCW = 50;
@@ -31,6 +31,10 @@ namespace Plugins
 
         private PluginForm myform;
         private bool loopErrorLogged = false;
+        private bool lastAtSpeedOk = false;
+
+        /// <summary>Toleranz fuer "Drehzahl erreicht" in Prozent der Solldrehzahl (mind. 1 % der Maximaldrehzahl).</summary>
+        public const double AtSpeedTolerancePercent = 5.0;
 
         // Wird vom Fenster beim Schliessen benutzt (aus der CNCdrive-Vorlage)
         public bool loopstop = false;
@@ -182,10 +186,26 @@ namespace Plugins
         }
 
         // Direkter Aufruf an dieses Plugin (aus Makros oder anderen Plugins).
-        // "ack" quittiert einen Fehler, "show" zeigt das Fenster, sonst wird der Status zurueckgegeben.
+        // "ack"     quittiert einen Fehler
+        // "show"    zeigt das Fenster
+        // "atspeed" gibt true zurueck, wenn die Spindel ihre Solldrehzahl erreicht hat (sonst false)
+        // sonst wird der Verbindungsstatus als Text zurueckgegeben.
         public object Informplugin_event(object Message)
         {
             string msg = Message as string;
+            if (msg == "atspeed")
+            {
+                if (Modbus == null) return false;
+                string reason;
+                bool ok = Modbus.IsAtSpeed(Config.RpmAt100Percent, AtSpeedTolerancePercent, out reason);
+                // Nur bei Wechsel ins Log schreiben, sonst wird es beim Hochlaufen ueberflutet
+                if (ok != lastAtSpeedOk)
+                {
+                    Logger.Info("Drehzahlpruefung: " + reason);
+                    lastAtSpeedOk = ok;
+                }
+                return ok;
+            }
             if (msg == "ack" && Modbus != null) Modbus.RequestAcknowledge();
             if (msg == "show") ShowForm();
             if (Modbus == null) return "nicht initialisiert";
