@@ -1,9 +1,0 @@
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\obj\Debug\Plugintest.csproj.AssemblyReference.cache
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\obj\Debug\Plugins.ConfigForm.resources
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\obj\Debug\Plugins.PluginForm.resources
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\obj\Debug\Plugintest.csproj.GenerateResource.cache
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\obj\Debug\Plugintest.csproj.CoreCompileInputs.cache
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\bin\Debug\Plugintest.dll
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\bin\Debug\Plugintest.pdb
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\obj\Debug\Plugintest.dll
-C:\Users\simon\Downloads\SinamicsV20_Plugin_v2\obj\Debug\Plugintest.pdb
