@@ -117,4 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="labelHelp.Text" xml:space="preserve">
+    <value>Die Werte muessen genau zu den Parametern im V20 passen. Im V20 ausserdem noetig: Makro Cn011 bzw. P0700 = 5, P1000 = 5, P2023 = 2 (danach V20 aus- und einschalten). "U/min bei 100 %" ist die Spindeldrehzahl bei der Bezugsfrequenz P2000 (bisher fest 24000).</value>
+  </data>
 </root>
