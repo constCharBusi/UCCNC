@@ -1,0 +1,15 @@
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\bin\Debug\Plugintest.dll
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\bin\Debug\Plugintest.pdb
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\obj\Debug\Plugins.ConfigForm.resources
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\obj\Debug\Plugins.PluginForm.resources
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\obj\Debug\Plugintest.csproj.GenerateResource.Cache
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\obj\Debug\Plugintest.dll
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\obj\Debug\Plugintest.pdb
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\bin\Debug\Plugintest.dll.CodeAnalysisLog.xml
+C:\UCCNC\Plugins\Example\CSharp\Plugintest\bin\Debug\Plugintest.dll.lastcodeanalysissucceeded
+\\S01\nas\CNC\Maschine\Elektrik\Modbus\V20_Plugin\Plugintest\obj\Debug\Plugintest.csprojResolveAssemblyReference.cache
+\\S01\nas\CNC\Maschine\Elektrik\Modbus\V20_Plugin\Plugintest\obj\Debug\Plugins.ConfigForm.resources
+\\S01\nas\CNC\Maschine\Elektrik\Modbus\V20_Plugin\Plugintest\obj\Debug\Plugins.PluginForm.resources
+\\S01\nas\CNC\Maschine\Elektrik\Modbus\V20_Plugin\Plugintest\obj\Debug\Plugintest.csproj.GenerateResource.Cache
+\\S01\nas\CNC\Maschine\Elektrik\Modbus\V20_Plugin\Plugintest\obj\Debug\Plugintest.dll
+\\S01\nas\CNC\Maschine\Elektrik\Modbus\V20_Plugin\Plugintest\obj\Debug\Plugintest.pdb
