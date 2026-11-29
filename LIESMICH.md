@@ -1,4 +1,4 @@
-# Sinamics V20 Spindel-Plugin für UCCNC – Version 2.0.0
+# Sinamics V20 Spindel-Plugin für UCCNC – Version 2.1.0
 
 ## Einbauen
 
@@ -47,6 +47,14 @@ Die Einstellungen werden in `SinamicsV20.cfg`, das Log in `SinamicsV20_log.txt` 
 
    Wurde der V20 zurückgesetzt, steht die Parität wahrscheinlich auf „gerade“, das alte Plugin sendete aber „keine“. Die Suche findet beides.
 5. **ZSW im Fenster**: „STÖRUNG“ → Fehlernummer am V20 ablesen und quittieren. Fehlt „PZD-Führung“, stimmen P0700/P1000 nicht.
+
+## Auf Drehzahl warten (ab 2.1.0)
+
+`Makro\M1003.txt` nach `UCCNC\Profiles\Macro_<Profilname>\` kopieren.
+Im G-Code nach `M3`/`M4` die Zeile `M1003` einfügen (der angepasste Postprozessor macht das automatisch).
+M1003 fragt das Plugin alle 100 ms, ob die Istdrehzahl des V20 bis auf 5 % an der Solldrehzahl liegt.
+Nach spätestens 20 s ohne Erfolg wird das Programm gestoppt.
+Aus eigenen Makros geht das auch direkt: `exec.Informplugin("Plugintest.dll", "atspeed")` liefert `true` oder `false`.
 
 ## Aufruf aus Makros
 

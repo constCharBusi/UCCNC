@@ -1,0 +1,57 @@
+// ------------------------------------------------------------------------------------
+// M1003  Warten, bis die Spindel ihre Solldrehzahl erreicht hat
+//
+// Fragt das Sinamics-V20-Plugin (Plugintest.dll) ab, ob die Istdrehzahl des Umrichters
+// innerhalb der Toleranz an der Solldrehzahl liegt.
+// Wird die Drehzahl nicht innerhalb von "timeoutMs" erreicht, wird das Programm gestoppt.
+//
+// Ablegen in:  UCCNC\Profiles\Macro_<Profilname>\M1003.txt
+// Aufruf im G-Code direkt nach M3/M4, z.B.:   S18000 M3
+//                                             M1003
+// ------------------------------------------------------------------------------------
+
+int timeoutMs = 20000;     // maximale Wartezeit in ms
+int startDelayMs = 300;    // kurz warten, bis der neue Sollwert beim V20 angekommen ist
+int pollMs = 100;          // Abfrageintervall in ms
+
+exec.Wait(startDelayMs);
+
+int waited = startDelayMs;
+bool atSpeed = false;
+bool pluginOk = true;
+
+while (waited < timeoutMs && !exec.Ismacrostopped())
+{
+    object result = exec.Informplugin("Plugintest.dll", "atspeed");
+    if (result is bool)
+    {
+        if ((bool)result)
+        {
+            atSpeed = true;
+            break;
+        }
+    }
+    else
+    {
+        // Plugin nicht geladen oder alte Version ohne "atspeed"
+        pluginOk = false;
+        break;
+    }
+    exec.Wait(pollMs);
+    waited += pollMs;
+}
+
+if (!pluginOk)
+{
+    exec.AddStatusmessage("M1003: Plugin antwortet nicht - Programm gestoppt.");
+    exec.Stop();
+}
+else if (!atSpeed && !exec.Ismacrostopped())
+{
+    exec.AddStatusmessage("M1003: Spindel hat die Drehzahl nach " + (timeoutMs / 1000) + " s nicht erreicht - Programm gestoppt.");
+    exec.Stop();
+}
+else if (atSpeed)
+{
+    exec.AddStatusmessage("M1003: Drehzahl erreicht nach " + waited + " ms");
+}

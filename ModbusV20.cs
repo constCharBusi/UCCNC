@@ -33,12 +33,15 @@ namespace Plugins
         private volatile int desiredStw = StwOff;
         private volatile int desiredHsw = 0;
         private volatile bool ackRequested = false;
+        private volatile int desiredChangeTick = 0;
 
         // ---- Istwerte (werden vom Fenster angezeigt) ----
         public volatile bool Connected = false;
         public volatile bool PortOpen = false;
         public volatile int LastZsw = -1;
         public volatile int LastHiw = 0;
+        /// <summary>Environment.TickCount beim letzten erfolgreichen Lesen von ZSW/HIW.</summary>
+        public volatile int LastReadTick = 0;
         public volatile int OkCount = 0;
         public volatile int ErrorCount = 0;
         public volatile string LastError = "";
@@ -99,12 +102,43 @@ namespace Plugins
 
         public void SetDesired(ushort stw, ushort hsw)
         {
+            if (stw != desiredStw || hsw != desiredHsw)
+                desiredChangeTick = Environment.TickCount;
             desiredStw = stw;
             desiredHsw = hsw;
         }
 
         public int DesiredStw { get { return desiredStw; } }
         public int DesiredHsw { get { return desiredHsw; } }
+
+        /// <summary>
+        /// Prueft, ob die Spindel ihre Solldrehzahl erreicht hat.
+        /// Bedingungen: Verbindung OK, Istwert aktuell (juenger als 1 s), Spindel EIN,
+        /// Umrichter laeuft, keine Stoerung und |Ist - Soll| innerhalb der Toleranz.
+        /// </summary>
+        public bool IsAtSpeed(double rpmAt100Percent, double tolerancePercent, out string reason)
+        {
+            if (!Connected) { reason = "keine Verbindung zum V20"; return false; }
+            if (unchecked(Environment.TickCount - LastReadTick) > 1000) { reason = "Istwert veraltet"; return false; }
+            if (unchecked(LastReadTick - desiredChangeTick) < 0) { reason = "neuer Sollwert noch nicht uebertragen"; return false; }
+            int stw = desiredStw;
+            int zsw = LastZsw;
+            if ((stw & 0x0001) == 0) { reason = "Spindel ist nicht eingeschaltet (kein M3/M4)"; return false; }
+            if (zsw < 0) { reason = "noch kein Zustandswort empfangen"; return false; }
+            if ((zsw & 0x0008) != 0) { reason = "V20 meldet Stoerung"; return false; }
+            if ((zsw & 0x0004) == 0) { reason = "V20 laeuft noch nicht"; return false; }
+
+            double soll = desiredHsw * rpmAt100Percent / 16384.0;
+            double ist = Math.Abs(LastHiw) * rpmAt100Percent / 16384.0;
+            double tol = Math.Max(soll * tolerancePercent / 100.0, rpmAt100Percent * 0.01);
+            if (Math.Abs(ist - soll) > tol)
+            {
+                reason = string.Format("Ist {0:0} U/min, Soll {1:0} U/min", ist, soll);
+                return false;
+            }
+            reason = string.Format("Drehzahl erreicht: Ist {0:0} U/min, Soll {1:0} U/min", ist, soll);
+            return true;
+        }
 
         public void RequestAcknowledge()
         {
@@ -176,6 +210,7 @@ namespace Plugins
                     Stopwatch cycle = Stopwatch.StartNew();
                     Settings s = settings;
 
+                    int snapshotTick = Environment.TickCount;
                     ushort stw = (ushort)desiredStw;
                     bool ackThisCycle = false;
                     if (ackRequested)
@@ -207,6 +242,7 @@ namespace Plugins
                             int hiw = (short)((answer[5] << 8) | answer[6]);
                             LastZsw = zsw;
                             LastHiw = hiw;
+                            LastReadTick = snapshotTick;
                             if (zsw != lastLoggedZsw)
                             {
                                 Logger.Info(string.Format("Zustandswort ZSW = 0x{0:X4}: {1}", zsw, DescribeZsw(zsw)));
