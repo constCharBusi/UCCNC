@@ -1,0 +1,11 @@
+# Visual Studio Build-Ausgaben
+bin/
+obj/
+*.dll
+*.pdb
+*.cache
+
+# Benutzerspezifische VS-Dateien
+.vs/
+*.user
+*.suo
